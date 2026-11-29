@@ -4,6 +4,7 @@ import { GiftCard, type CardCode } from '../components/GiftCard';
 import { GiftReveal } from '../components/GiftReveal';
 import { LightningClaim } from '../components/LightningClaim';
 import { Letter } from '../components/Letter';
+import { CashuWallets } from '../components/CashuWallets';
 import { SignedCard, type ShownMessage } from '../components/SignedCard';
 import type { CardHeader } from '../card';
 import { decodeGift, unlockGift, type Gift } from '../giftLink';
@@ -23,7 +24,6 @@ export function Recipient({ encoded, groupCard }: { encoded: string; groupCard?:
   const [claimed, setClaimed] = useState<boolean | null>(null); // null = unknown
   const [qr, setQr] = useState('');
   const [revealed, setRevealed] = useState(false);
-  const [notice, setNotice] = useState('');
   const [tab, setTab] = useState<'lightning' | 'cashu'>('lightning');
   const [paid, setPaid] = useState(false);
   const [secret, setSecret] = useState('');
@@ -118,11 +118,6 @@ export function Recipient({ encoded, groupCard }: { encoded: string; groupCard?:
   const card = <GiftCard format={gift.format} to={gift.to} from={gift.from} message={gift.message} amount={amount} code={code}
     claimLine={gift.demo ? 'A little preview of a lovely gift.' : 'Scan with a Cashu wallet → Receive ecash'} style={style}/>;
 
-  async function copyToken() {
-    try { await navigator.clipboard.writeText(gift.token); setNotice('Copied! Paste it into your Cashu wallet’s Receive screen.'); }
-    catch { setNotice('Clipboard unavailable. Scan the QR code instead.'); }
-  }
-
   return (
     <div className="builder recipient">
       <div className="full-editor gift-result">
@@ -152,12 +147,8 @@ export function Recipient({ encoded, groupCard }: { encoded: string; groupCard?:
               {gift.demo
                 ? <p className="hint">Demo gifts have no real token. With a real gift, you’d tap <b>Open in Cashu wallet</b> or scan the QR on your card with a wallet like <b>Minibits</b> or <b>Cashu.me</b>.</p>
                 : <>
-                    <p className="hint">Scan the QR on your card with a Cashu wallet, or tap below. No wallet yet? Try <b>Minibits</b> on your phone or <b>Cashu.me</b> in your browser.</p>
-                    <div className="share-actions">
-                      <a className="primary" href={`cashu:${gift.token}`}>Open in Cashu wallet</a>
-                      <button className="secondary" onClick={copyToken}>Copy token</button>
-                    </div>
-                    <p role="status" className="notice">{notice}</p>
+                    <p className="hint">Scan the QR on your card with a Cashu wallet, or pick one:</p>
+                    <CashuWallets token={gift.token}/>
                   </>}
             </div>
             {!paid && !gift.demo && <p className="warning-line">{unlocked ? 'Claim soon: until you do, anyone with this link and the code could claim it first.' : 'Claim soon: until you do, anyone with this link could claim it first.'}</p>}

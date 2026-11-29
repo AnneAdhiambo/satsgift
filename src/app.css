@@ -465,3 +465,15 @@ label small { color: var(--muted); font-weight: 600; }
 .my-cards { max-width: 640px; margin-left: auto; margin-right: auto; }
 @media (max-width: 640px) { .sign-pickers { grid-template-columns: minmax(0, 1fr); } }
 .card-stats .live-dot { display: inline-flex; align-items: center; gap: 6px; background: var(--lagoon-tint); color: var(--lagoon-deep); font-weight: 700; }
+
+/* Claim with a Cashu wallet: app / browser / copy */
+.wallet-list { display: grid; gap: 8px; max-width: 400px; margin-top: 10px; }
+.wallet-option { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid var(--lagoon); border-radius: 14px; background: var(--lagoon-tint); color: var(--lagoon-deep); font: inherit; text-align: left; text-decoration: none; cursor: pointer; box-shadow: 0 3px 0 var(--lagoon); transition: transform .15s, box-shadow .15s; }
+.wallet-option > span:first-child { font-size: 22px; }
+.wallet-option b { display: block; font-size: 15px; line-height: 1.2; }
+.wallet-option small { display: block; font-size: 12px; font-weight: 600; opacity: .8; }
+.wallet-option:hover, .wallet-option:focus-visible { transform: translateY(-2px); box-shadow: 0 5px 0 var(--lagoon-deep); }
+.wallet-option.web { border-color: var(--sun); background: var(--sun-tint); color: #5a3d00; box-shadow: 0 3px 0 var(--sun); }
+.wallet-option.web:hover, .wallet-option.web:focus-visible { box-shadow: 0 5px 0 var(--sun-deep); }
+.wallet-option.copy { border-color: var(--line, #d9d2c7); background: transparent; color: inherit; box-shadow: 0 3px 0 var(--line, #d9d2c7); }
+.wallet-missing { max-width: 400px; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--coral-tint); color: var(--coral-deep); font-size: 13px; font-weight: 600; }
