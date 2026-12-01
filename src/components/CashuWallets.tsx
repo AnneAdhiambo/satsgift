@@ -8,6 +8,44 @@ export const MINIBITS_IPHONE = 'https://apps.apple.com/app/minibits/id6744454479
 export const appLink = (token: string) => `cashu:${token}`;
 export const cashuMeLink = (token: string) => `https://wallet.cashu.me/#token=${token}`;
 
+export const CASHU_ME = 'https://wallet.cashu.me/';
+/** Android Chrome: open the Minibits app, or its Play Store page if it isn't installed. */
+export const MINIBITS_OPEN_ANDROID = `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.minibits_wallet;S.browser_fallback_url=${encodeURIComponent(MINIBITS_ANDROID)};end`;
+
+type Platform = 'android' | 'iphone' | 'other';
+function platform(): Platform {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  return /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) ? 'iphone' : 'other';
+}
+
+/** For senders: get a token out of a wallet, then paste it back here in one tap. */
+export function WalletShortcuts({ onPaste, testMint }: { onPaste: (text: string) => void; testMint?: string }) {
+  const [note, setNote] = useState('');
+  const os = platform();
+
+  async function paste() {
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      if (!text) { setNote('Your clipboard is empty. Copy the token in your wallet first.'); return; }
+      setNote(''); onPaste(text);
+    } catch { setNote('Couldn’t read the clipboard here. Long-press the box above and choose Paste.'); }
+  }
+
+  return (
+    <div className="wallet-shortcuts">
+      <p className="hint">In your wallet tap <b>Send → Ecash</b>, copy the token, then come back and tap <b>Paste</b>.</p>
+      <div className="wallet-row">
+        <button className="wallet-chip paste" onClick={paste}>📋 Paste</button>
+        <a className="wallet-chip" href={CASHU_ME} target="_blank" rel="noopener noreferrer">🌐 Open Cashu.me</a>
+        {os === 'android' && <a className="wallet-chip" href={MINIBITS_OPEN_ANDROID}>📱 Open Minibits</a>}
+        {os === 'iphone' && <a className="wallet-chip" href={MINIBITS_IPHONE} target="_blank" rel="noopener noreferrer">📱 Get Minibits</a>}
+      </div>
+      {note && <p className="hint error" role="alert">{note}</p>}
+      {testMint && <p className="hint test-note">🧪 Test mode: only <b>Testnut</b> test sats work. In Cashu.me, add the mint <code>{testMint}</code> to get free ones.</p>}
+    </div>
+  );
+}
+
 /** How long to wait for a wallet app to take over before suggesting the alternatives. */
 const APP_WAIT_MS = 2000;
 

@@ -4,7 +4,7 @@ import { formats, themes, type Format, type Theme } from './themes.ts';
 import { DEFAULT_OCCASION, OCCASION_LABEL_MAX, findOccasion } from './occasions.ts';
 import { LETTER_MAX, NAME_MAX, NOTE_MAX, SIGNED_BY_MAX, TEAM_MAX_RECIPIENTS, TEAM_MAX_SATS_EACH, type TeamRecipient } from './teamSend.ts';
 
-const KEY = { draft: 'satsgift:v1:draft', invoice: 'satsgift:v1:invoice', teamInvoice: 'satsgift:v1:team-invoice', cardInvoice: 'satsgift:v1:card-invoice', gifts: 'satsgift:v1:gifts', team: 'satsgift:v1:team', cards: 'satsgift:v1:cards' } as const;
+const KEY = { draft: 'satsgift:v1:draft', invoice: 'satsgift:v1:invoice', teamInvoice: 'satsgift:v1:team-invoice', cardInvoice: 'satsgift:v1:card-invoice', gifts: 'satsgift:v1:gifts', team: 'satsgift:v1:team', cards: 'satsgift:v1:cards', lastBackup: 'satsgift:v1:last-backup' } as const;
 export type InvoiceSlot = 'gift' | 'team' | 'card';
 const invoiceKey = (slot: InvoiceSlot) => slot === 'team' ? KEY.teamInvoice : slot === 'card' ? KEY.cardInvoice : KEY.invoice;
 
@@ -98,6 +98,36 @@ export function parseTeamDraft(raw: unknown): TeamDraft | null {
   };
 }
 
+// ---------- backup file ----------
+/** A downloadable copy of this browser's gifts and group cards. It holds live ecash: whoever has it can spend it. */
+export type Backup = { app: 'satsgift'; kind: 'backup'; v: 1; exportedAt: number; gifts: SentGift[]; cards: MyCard[] };
+export function makeBackup(gifts: SentGift[], cards: MyCard[], now = Date.now()): Backup {
+  return { app: 'satsgift', kind: 'backup', v: 1, exportedAt: now, gifts, cards };
+}
+/** Read a backup file's contents. Returns null when it isn't a SatsGift backup. */
+export function parseBackup(text: string): { gifts: SentGift[]; cards: MyCard[] } | null {
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch { return null; }
+  const d = obj(raw);
+  if (!d || d.app !== 'satsgift' || d.kind !== 'backup') return null;
+  return { gifts: parseGifts(d.gifts), cards: parseCards(d.cards) };
+}
+/** Add a backup's gifts and cards to what's here. Nothing already here is overwritten or removed. */
+export function mergeBackup(gifts: SentGift[], cards: MyCard[], backup: { gifts: SentGift[]; cards: MyCard[] }) {
+  const haveGift = new Set(gifts.map(g => g.token)), haveCard = new Set(cards.map(c => c.id));
+  const newGifts = backup.gifts.filter(g => !haveGift.has(g.token));
+  const newCards = backup.cards.filter(c => !haveCard.has(c.id));
+  return {
+    gifts: newGifts.reduce(upsertGift, gifts),
+    cards: [...cards, ...newCards].sort((a, b) => b.createdAt - a.createdAt),
+    added: { gifts: newGifts.length, cards: newCards.length },
+  };
+}
+/** Gifts and cards made since the last backup (claimed gifts don't matter, but we can't know offline). */
+export function notBackedUp(gifts: SentGift[], cards: MyCard[], lastBackup: number) {
+  return gifts.filter(g => g.createdAt > lastBackup).length + cards.filter(c => c.createdAt > lastBackup).length;
+}
+
 // ---------- localStorage access (never throws: private windows can block storage) ----------
 function read(key: string): unknown {
   try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch { return null; }
@@ -138,6 +168,15 @@ export const storage = {
   saveGift: (g: SentGift) => writeGifts(upsertGift(parseGifts(read(KEY.gifts)), g)),
   replaceGift: (oldToken: string, g: SentGift) => writeGifts(replaceGift(parseGifts(read(KEY.gifts)), oldToken, g)),
   removeGift: (token: string) => writeGifts(parseGifts(read(KEY.gifts)).filter(g => g.token !== token)),
+  backup: () => makeBackup(parseGifts(read(KEY.gifts)), parseCards(read(KEY.cards))),
+  lastBackup: () => { const v = read(KEY.lastBackup); return typeof v === 'number' ? v : 0; },
+  markBackedUp: (at = Date.now()) => write(KEY.lastBackup, at),
+  /** Merge a backup in. Returns how many new gifts and cards were added, or null if saving failed. */
+  restore(backup: { gifts: SentGift[]; cards: MyCard[] }) {
+    const merged = mergeBackup(parseGifts(read(KEY.gifts)), parseCards(read(KEY.cards)), backup);
+    const ok = write(KEY.cards, merged.cards) && writeGifts(merged.gifts);
+    return ok ? merged.added : null;
+  },
   /** True when this browser lets us save at all. */
   available(): boolean { try { localStorage.setItem('satsgift:probe', '1'); localStorage.removeItem('satsgift:probe'); return true; } catch { return false; } },
 };

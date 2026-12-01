@@ -63,3 +63,34 @@ test('parseTeamDraft validates and clamps a stored team send', () => {
   assert.equal(d.lock, true);
   assert.deepEqual(d.recipients, [{ name: 'Juma', sats: 100_000, note: 'hi' }]);
 });
+
+import { makeBackup, mergeBackup, notBackedUp, parseBackup } from './storage.ts';
+
+test('backup: round-trips gifts and cards through a file', () => {
+  const gift = { token: 'cashuBabc', amount: 21, mint: 'https://testnut.cashu.space', to: 'Amina', from: 'Anne', link: 'https://x/#g=1', createdAt: 5 };
+  const card = { id: 'abc', orgUrl: 'https://x/#org=1', to: 'Juma', occasion: 'bday', createdAt: 6 };
+  const back = parseBackup(JSON.stringify(makeBackup([gift], [card], 99)));
+  assert.equal(back?.gifts[0].token, 'cashuBabc');
+  assert.equal(back?.cards[0].orgUrl, 'https://x/#org=1');
+});
+
+test('backup: rejects files that are not SatsGift backups', () => {
+  assert.equal(parseBackup('not json'), null);
+  assert.equal(parseBackup('{"gifts":[]}'), null);
+  assert.equal(parseBackup('[1,2]'), null);
+});
+
+test('backup: restore adds only what is missing and never overwrites', () => {
+  const here = { token: 't1', amount: 10, mint: '', to: 'Here', from: '', link: '', createdAt: 1 };
+  const fromFile = [{ ...here, to: 'Old copy' }, { token: 't2', amount: 5, mint: '', to: 'New', from: '', link: '', createdAt: 2 }];
+  const m = mergeBackup([here], [], { gifts: fromFile, cards: [] });
+  assert.deepEqual(m.added, { gifts: 1, cards: 0 });
+  assert.equal(m.gifts.find(g => g.token === 't1')?.to, 'Here');
+  assert.deepEqual(m.gifts.map(g => g.token), ['t2', 't1']);
+});
+
+test('backup: counts what was made since the last backup', () => {
+  const g = (createdAt: number) => ({ token: String(createdAt), amount: 1, mint: '', to: '', from: '', link: '', createdAt });
+  assert.equal(notBackedUp([g(1), g(5), g(9)], [], 4), 2);
+  assert.equal(notBackedUp([g(1)], [], 0), 1);
+});

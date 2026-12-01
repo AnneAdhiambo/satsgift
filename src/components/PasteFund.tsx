@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MAX_SATS, MINTS, findMint, mintErrorMessage, moveIntoGift } from '../mint';
 import { readGiftToken } from '../token';
+import { WalletShortcuts } from './CashuWallets';
 
 type Preview = { token: string; amount: number; mint: string };
 
@@ -45,6 +46,7 @@ export function PasteFund({ onFunded }: { onFunded: (token: string) => void }) {
   return <>
     <label htmlFor="token">Cashu token</label>
     <textarea id="token" className="token-input" value={raw} placeholder="cashuB…" onChange={e => read(e.target.value)} spellCheck={false} autoComplete="off"/>
+    {!preview && <WalletShortcuts onPaste={read} testMint={MINTS.every(m => m.test) ? MINTS[0].url : undefined}/>}
     {error && <p className="error" role="alert">{error}</p>}
     {preview && (
       <div className="paste-preview">

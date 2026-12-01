@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { mintErrorMessage, moveIntoGift, tokenClaimed } from '../mint';
 import { storage, watchGifts, type SentGift } from '../storage';
+import { GiftBackup } from './GiftBackup';
 
 type Status = 'checking' | 'waiting' | 'claimed' | 'unknown';
 const LABEL: Record<Status, string> = { checking: 'Checking…', waiting: 'Waiting', claimed: 'Claimed ✓', unknown: 'Can’t check' };
@@ -42,7 +43,8 @@ export function MyGifts({ onUse }: Props) {
     return () => { active = false; };
   }, [gifts]);
 
-  if (!gifts.length && !rescue) return null;
+  // Nothing here yet: still offer restore, e.g. on a new phone.
+  if (!gifts.length && !rescue) return <section className="my-gifts empty"><GiftBackup hasGifts={false}/></section>;
 
   async function copy(g: SentGift) {
     const text = g.link || g.token;
@@ -124,7 +126,7 @@ export function MyGifts({ onUse }: Props) {
   return (
     <section className="my-gifts" aria-labelledby="my-gifts-title">
       <h3 id="my-gifts-title">Your gifts</h3>
-      <p className="hint">Saved in this browser only. Until a gift is claimed, this is your backup of the sats.</p>
+      <p className="hint">Saved in this browser only. Until a gift is claimed, this is your only copy of the sats, so download a backup.</p>
       {rescue && (
         <div className="error" role="alert">
           <b>This browser couldn’t save your sats.</b> Copy this token into a Cashu wallet before you leave the page, it’s the only copy.
@@ -146,6 +148,7 @@ export function MyGifts({ onUse }: Props) {
         ))}
       </ul>
       <p role="status" className="notice">{note}</p>
+      <GiftBackup hasGifts/>
     </section>
   );
 }
