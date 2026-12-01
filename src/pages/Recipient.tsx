@@ -5,6 +5,7 @@ import { GiftReveal } from '../components/GiftReveal';
 import { LightningClaim } from '../components/LightningClaim';
 import { Letter } from '../components/Letter';
 import { CashuWallets } from '../components/CashuWallets';
+import { Fiat } from '../components/Fiat';
 import { SignedCard, type ShownMessage } from '../components/SignedCard';
 import type { CardHeader } from '../card';
 import { decodeGift, unlockGift, type Gift } from '../giftLink';
@@ -133,6 +134,7 @@ export function Recipient({ encoded, groupCard }: { encoded: string; groupCard?:
         {revealed && !claimed && (
           <section className="claim-panel" aria-labelledby="claim-title">
             <h3 id="claim-title">{paid ? 'Claimed! 🎉' : `Claim your ${amount.toLocaleString()} sats`}</h3>
+            {!paid && !gift.demo && <p className="hint">Worth <Fiat sats={amount} className="fiat strong"/> today. The value moves with the bitcoin price.</p>}
             {!paid && (
               <div className="fund-tabs" role="tablist" aria-label="How to claim">
                 <button role="tab" id="tab-ln" aria-controls="claim-ln" aria-selected={tab === 'lightning'} onClick={() => setTab('lightning')}>M-Pesa / Lightning</button>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { LightningFund } from '../components/LightningFund';
 import { PasteFund } from '../components/PasteFund';
 import { Scratch } from '../components/Scratch';
+import { AmountField, Fiat } from '../components/Fiat';
 import { Recipient } from './Recipient';
 import {
   DRAW_GROUP_MAX, DRAW_MAX, DRAW_MAX_DAYS, DRAW_NAME_MAX, SANTA, createDraw, dayStart, drawPairs, drawUrl, formatDay, loadOrg, loadPerson,
@@ -113,7 +114,7 @@ export function DrawNew() {
               <div className="draw-row">
                 <div>
                   <label htmlFor="draw-budget">Budget each</label>
-                  <div className="draw-sats"><input id="draw-budget" inputMode="numeric" value={budget} onChange={e => setBudget(e.target.value.replace(/\D/g, ''))}/><span>sats</span></div>
+                  <AmountField id="draw-budget" sats={budget} onSats={setBudget} max={MAX_SATS}/>
                 </div>
                 <div>
                   <label htmlFor="draw-reveal">Reveal day</label>
@@ -183,7 +184,7 @@ export function DrawOrganiser({ link }: { link: DrawLink & { kind: 'org' } }) {
       <div className="card-stats">
         <span className="live-dot" title="Updates by itself every 30 seconds"><i className="pulse-dot" aria-hidden="true"/>Live</span>
         <span><b>{data.giftsIn}</b> of {header.names.length} gifts in</span>
-        <span><b>{header.budget.toLocaleString()}</b> sats each</span>
+        <span><b>{header.budget.toLocaleString()}</b> sats each <Fiat sats={header.budget}/></span>
         <span>{revealed ? '🎄 Gifts are open' : <>Opens <b>{formatDay(data.revealAt)}</b></>}</span>
       </div>
 
@@ -236,7 +237,7 @@ export function DrawPerson({ link }: { link: DrawLink & { kind: 'person' } }) {
       </div>
 
       <div className="card-stats">
-        <span><b>{header.budget.toLocaleString()}</b> sats budget</span>
+        <span><b>{header.budget.toLocaleString()}</b> sats budget <Fiat sats={header.budget}/></span>
         <span><b>{data.giftsIn}</b> of {header.names.length} gifts in</span>
         <span>{open ? '🎄 Gifts are open' : <>Opens <b>{formatDay(data.revealAt)}</b></>}</span>
       </div>
@@ -302,7 +303,7 @@ function SantaSend({ link, view, myName, match, onSent }: { link: DrawLink & { k
         <div hidden={tab !== 'lightning'}><LightningFund funded={false} onFunded={funded} fixedAmount={view.header.budget} slot="draw"/></div>
         <div hidden={tab !== 'paste'}><PasteFund onFunded={funded}/></div>
       </> : <>
-        <p className="chip-ready">✓ {amount.toLocaleString()} sats ready for {match}</p>
+        <p className="chip-ready">✓ {amount.toLocaleString()} sats ready for {match} <Fiat sats={amount}/></p>
         <label htmlFor="santa-msg">Your message <small>{message.length}/140</small></label>
         <textarea id="santa-msg" value={message} maxLength={140} onChange={e => setMessage(e.target.value)}/>
         <div className="fund-tabs" role="radiogroup" aria-label="Gift style">

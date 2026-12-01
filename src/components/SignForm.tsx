@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { LightningFund } from './LightningFund';
+import { Fiat } from './Fiat';
 import { NAME_MAX, PEN_NAMES, PENS, STICKERS, TEXT_MAX, type CardMessage } from '../card';
 import { readGiftToken } from '../token';
 import { storage } from '../storage';
@@ -68,7 +69,7 @@ export function SignForm({ to, onSign }: Props) {
         <span><b>⚡ Chip in some sats</b><small>Optional. Everyone’s sats go into one gift for {to || 'them'}.</small></span>
       </label>
       {chip && (token
-        ? <p className="chip-ready">✓ {sats.toLocaleString()} sats ready to add with your message</p>
+        ? <p className="chip-ready">✓ {sats.toLocaleString()} sats <Fiat sats={sats}/> ready to add with your message</p>
         : <div className="chip-fund"><LightningFund funded={false} onFunded={funded} slot="card"/></div>)}
 
       {error && <p className="error" role="alert">{error}</p>}

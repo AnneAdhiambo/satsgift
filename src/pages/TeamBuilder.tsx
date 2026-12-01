@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { LightningFund } from '../components/LightningFund';
+import { Fiat } from '../components/Fiat';
 import { Letter } from '../components/Letter';
 import { ThemePicker } from '../components/ThemePicker';
 import { cleanAmount } from '../amount';
@@ -116,7 +117,7 @@ export function TeamBuilder() {
               <tbody>
                 <tr><td>{d.recipients.length} gifts</td><td>{totals.gifts.toLocaleString()} sats</td></tr>
                 <tr><td>SatsGift fee ({d.recipients.length} × {TEAM_FEE_PER_RECIPIENT} sats)</td><td>{totals.fee.toLocaleString()} sats</td></tr>
-                <tr className="total"><td>Total</td><td>{totals.total.toLocaleString()} sats</td></tr>
+                <tr className="total"><td>Total</td><td>{totals.total.toLocaleString()} sats <Fiat sats={totals.total}/></td></tr>
               </tbody>
             </table>
             {DEFAULT_MINT.test && <p className="hint">Test mode: the fee is charged in test sats and set aside. No real bitcoin moves.</p>}
@@ -227,7 +228,7 @@ function PeopleStep({ d, set, problems, onBack, onNext }: StepProps & { problems
         ))}
       </ol>
       <button className="secondary" disabled={rows.length >= TEAM_MAX_RECIPIENTS} onClick={() => set({ recipients: [...rows, blankRow(rows[rows.length - 1]?.sats || 1000)] })}>＋ Add person</button>
-      <p className="team-total">{rows.length} {rows.length === 1 ? 'gift' : 'gifts'} · <b>{totals.gifts.toLocaleString()} sats</b> + {totals.fee.toLocaleString()} sats fee</p>
+      <p className="team-total">{rows.length} {rows.length === 1 ? 'gift' : 'gifts'} · <b>{totals.gifts.toLocaleString()} sats</b> + {totals.fee.toLocaleString()} sats fee <Fiat sats={totals.total}/></p>
       {tried && problems.length > 0 && <ul className="error" role="alert">{problems.map(p => <li key={p}>{p}</li>)}</ul>}
       <div className="navigation">
         <button className="secondary" onClick={onBack}>← Back</button>

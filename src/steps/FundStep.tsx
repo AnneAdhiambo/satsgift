@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LightningFund } from '../components/LightningFund';
 import { PasteFund } from '../components/PasteFund';
+import { Fiat } from '../components/Fiat';
 import { MyGifts } from '../components/MyGifts';
 import { EcashCoins } from '../components/EcashCoins';
 import { CashuExplainer } from '../components/CashuExplainer';
@@ -51,6 +52,7 @@ export function FundStep({ token, demo, valid, amount, mint, notice, saving, onD
       {valid && (
         <div className="token-status" role="status">
           <strong>{demo ? 'Demo mode — no real funds' : `✓ ${amount.toLocaleString()} sats ready`}</strong>
+          {!demo && <Fiat sats={amount}/>}
           <span>{mint}</span>
           {real && <small>{saving ? 'Saved in this browser, so a refresh won’t lose it.' : 'This browser can’t save. Copy the backup token before you refresh.'}</small>}
           {real && <EcashCoins token={token} onCopy={onCopy}/>}

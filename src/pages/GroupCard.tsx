@@ -3,6 +3,7 @@ import { GiftReveal } from '../components/GiftReveal';
 import { SignedCard, type ShownMessage } from '../components/SignedCard';
 import { SignForm } from '../components/SignForm';
 import { ThemePicker } from '../components/ThemePicker';
+import { Fiat } from '../components/Fiat';
 import { Recipient } from './Recipient';
 import { cardFee, createCard, loadCard, openGift, openTokens, sendCard, setHidden, signCard, type CardHeader, type CardMessage, type LoadedCard } from '../card';
 import { cardUrl, type CardLink } from '../cardCrypto';
@@ -249,7 +250,7 @@ export function CardOrganiser({ link }: { link: CardLink & { kind: 'org' } }) {
       <div className="card-stats">
         <span className="live-dot" title="Updates by itself every 30 seconds"><i className="pulse-dot" aria-hidden="true"/>Live</span>
         <span><b>{all.filter(m => !m.hidden).length}</b> messages</span>
-        <span><b>{pot.toLocaleString()}</b> sats from {people} {people === 1 ? 'person' : 'people'}</span>
+        <span><b>{pot.toLocaleString()}</b> sats <Fiat sats={pot}/> from {people} {people === 1 ? 'person' : 'people'}</span>
       </div>
       <div className="gift-stage"><SignedCard header={card.header} messages={all} style={style} onToggleHidden={toggle}/></div>
 
@@ -274,7 +275,7 @@ export function CardOrganiser({ link }: { link: CardLink & { kind: 'org' } }) {
           <table className="team-summary"><tbody>
             <tr><td>Sats chipped in</td><td>{pot.toLocaleString()} sats</td></tr>
             <tr><td>SatsGift fee {fee ? '(2%, from 5 givers)' : '(free under 5 givers)'}</td><td>{fee.toLocaleString()} sats</td></tr>
-            <tr className="total"><td>{to} gets about</td><td>{Math.max(pot - fee, 0).toLocaleString()} sats</td></tr>
+            <tr className="total"><td>{to} gets about</td><td>{Math.max(pot - fee, 0).toLocaleString()} sats <Fiat sats={Math.max(pot - fee, 0)}/></td></tr>
           </tbody></table>
         </>}
         {phase.step === 'working' && <p className="invoice-status" role="status"><i className="pulse-dot" aria-hidden="true"/>{phase.text}</p>}

@@ -367,7 +367,7 @@ label small { color: var(--muted); font-weight: 600; }
 }
 
 /* ---------- Compact fields: boxes sized to their content, not the whole panel ---------- */
-#ln-amount { max-width: 200px; font-size: 20px; font-weight: 700; }
+#ln-amount { font-size: 20px; font-weight: 700; }
 .token-status { max-width: 440px; }
 .token-input, .paste-preview { max-width: 520px; }
 .invoice-panel { max-width: 560px; }
@@ -409,7 +409,7 @@ label small { color: var(--muted); font-weight: 600; }
 /* Amount block centred under the tabs and mint chip. */
 .token-editor .lightning-form { text-align: center; }
 .token-editor .lightning-form label { justify-content: center; }
-.token-editor #ln-amount { display: block; margin: 0 auto; text-align: center; }
+.token-editor #ln-amount { text-align: center; }
 .token-editor .lightning-form .amount-chips { justify-content: center; }
 .token-editor .lightning-form .hint, .token-editor .lightning-form .error { margin-left: auto; margin-right: auto; }
 
@@ -525,3 +525,22 @@ label small { color: var(--muted); font-weight: 600; }
 .santa-send, .draw-mine { max-width: 560px; margin: 18px auto 0; text-align: left; }
 .santa-send h3, .draw-mine h3 { margin: 0 0 6px; }
 .santa-send textarea { min-height: 80px; }
+
+/* ---------- Money: currency picker, amount field, "≈ KSh 79" ---------- */
+.header-right { display: flex; align-items: center; gap: 8px; }
+.currency-pick { position: relative; display: inline-flex; align-items: center; padding: 5px 12px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
+.currency-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.currency-pick:focus-within { outline: 2px solid var(--lagoon); outline-offset: 2px; }
+@media (max-width: 520px) { .header-right .header-tag { display: none; } }
+.amount-field { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.token-editor .amount-field { display: flex; align-items: center; }
+.amount-box { display: inline-flex; align-items: center; gap: 8px; }
+.amount-box input { width: 9ch; max-width: 140px; font-size: 20px; font-weight: 700; }
+.token-editor .amount-box input { text-align: center; }
+.unit-switch { display: inline-flex; padding: 2px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--panel); }
+.unit-switch button { padding: 4px 10px; border: 0; border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.unit-switch button[aria-checked="true"] { background: var(--ink); color: var(--white); }
+.fiat { color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.fiat.strong { color: var(--ink); font-size: 15px; font-weight: 800; }
+.invoice-info .fiat { display: block; margin-top: -2px; }
+.token-status .fiat { display: block; }
