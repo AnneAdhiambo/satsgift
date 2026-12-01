@@ -553,3 +553,9 @@ label small { color: var(--muted); font-weight: 600; }
 .unit-pick[aria-checked="true"] { background: var(--ink); color: var(--white); }
 .unit-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .unit-pick:focus-within { outline: 2px solid var(--lagoon); outline-offset: 2px; }
+/* The KES half is a <label>: undo the general label spacing so both halves are the same small pill. */
+.unit-switch { align-items: center; gap: 2px; }
+.unit-switch button, .unit-switch .unit-pick { margin: 0; padding: 5px 12px; line-height: 1.2; font-size: 13px; font-weight: 700; border-radius: 99px; }
+.token-editor .lightning-form .unit-pick, .unit-pick { display: inline-flex; justify-content: center; margin: 0; }
+.unit-switch button:focus-visible { outline-offset: 1px; outline-width: 2px; }
+.unit-pick:focus-within { outline-offset: 1px; }
