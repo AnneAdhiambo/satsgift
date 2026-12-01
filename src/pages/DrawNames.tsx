@@ -185,16 +185,23 @@ export function DrawOrganiser({ link }: { link: DrawLink & { kind: 'org' } }) {
   }, [data]);
   if (!data) return <Loading error={error}/>;
   const { header } = data;
-  const sharedFlag = (i: number) => `draw-shared:${link.id}:${i}`;
+  const revealed = data.now >= data.revealAt;
+  // Before reveal day the list sends invitations; on reveal day it tells everyone their gift is ready.
+  const sharedFlag = (i: number) => `draw-${revealed ? 'told' : 'shared'}:${link.id}:${i}`;
   const shared = header.names.filter((_, i) => storage.seen(sharedFlag(i))).length;
   const markShared = (i: number) => { storage.markSeen(sharedFlag(i)); bump(n => n + 1); };
-  const revealed = data.now >= data.revealAt;
+  const message = (name: string, url: string) => revealed
+    ? `🎄 ${name}, the “${header.group}” gifts are open! Open your Secret Santa link to see what you got: ${url}`
+    : `🎅 ${name}, you’re in “${header.group}”! Open your private link to see who you’re buying for (keep it to yourself): ${url}`;
+  const subject = revealed ? `🎄 Your Secret Santa gift is ready` : `🎅 You’re in “${header.group}”`;
 
   return (
     <div className="builder recipient"><div className="full-editor gift-result draw-page">
       <span className="section-tag">🎅 YOU’RE THE ORGANISER</span>
       <h2>{header.group}</h2>
-      <p className="muted">Names are drawn. Send each person their own private link. It shows them who they’re buying for, and nobody else.</p>
+      <p className="muted">{revealed
+        ? <>🎄 <b>Gifts are open!</b> Let everyone know, so they open their link and claim their gift.</>
+        : 'Names are drawn. Send each person their own private link. It shows them who they’re buying for, and nobody else.'}</p>
       <div className="card-stats">
         <span className="live-dot" title="Updates by itself every 30 seconds"><i className="pulse-dot" aria-hidden="true"/>Live</span>
         <span><b>{data.giftsIn}</b> of {header.names.length} gifts in</span>
@@ -205,7 +212,7 @@ export function DrawOrganiser({ link }: { link: DrawLink & { kind: 'org' } }) {
       <ul className="draw-links">
         {header.names.map((name, i) => {
           const url = drawUrl(data.links[i]);
-          const text = `🎅 ${name}, you’re in “${header.group}”! Open your private link to see who you’re buying for (keep it to yourself): ${url}`;
+          const text = message(name, url);
           const done = storage.seen(sharedFlag(i));
           return (
             <li key={i} className={done ? 'done' : ''}>
@@ -213,13 +220,16 @@ export function DrawOrganiser({ link }: { link: DrawLink & { kind: 'org' } }) {
               <span className="draw-link-actions">
                 <a className="wallet-chip paste" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" onClick={() => markShared(i)}>WhatsApp</a>
                 <a className="wallet-chip" href={`sms:?&body=${encodeURIComponent(text)}`} onClick={() => markShared(i)}>SMS</a>
+                <a className="wallet-chip" href={`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`} onClick={() => markShared(i)}>Email</a>
                 <button className="text-button" onClick={() => { markShared(i); void copyText(url, setNote, `${name}’s link copied.`); }}>Copy</button>
               </span>
             </li>
           );
         })}
       </ul>
-      <p className="hint center">{shared} of {header.names.length} links sent. Taking part yourself? Open your own link, and try not to peek at the others 🙈</p>
+      <p className="hint center">{revealed
+        ? `${shared} of ${header.names.length} told. Their link is the same one you sent before.`
+        : `${shared} of ${header.names.length} links sent. Taking part yourself? Open your own link, and try not to peek at the others 🙈`}</p>
       <p role="status" className="notice">{note}</p>
       <p className="warning-line">🔑 <b>This page’s address is your organiser key.</b> It’s saved in this browser under “Draws you’ve started”. Don’t share it: it holds everyone’s links.</p>
     </div></div>
@@ -257,7 +267,7 @@ export function DrawPerson({ link }: { link: DrawLink & { kind: 'person' } }) {
       </div>
 
       {revealed && (data.matchGiftIn
-        ? <p className="chip-ready">✓ Your gift for {match} is in. It stays sealed until {open ? 'they open it' : formatDay(data.revealAt)}.</p>
+        ? <p className="chip-ready">✓ Your gift for {match} is in. {open ? `${match} opens it from their own Secret Santa link.` : `It stays sealed until ${formatDay(data.revealAt)}, then ${match} opens it from their own Secret Santa link.`}</p>
         : <SantaSend link={link} view={data} myName={myName} match={match} onSent={reload}/>)}
 
       <section className="share-panel draw-mine" aria-labelledby="mine-title">
