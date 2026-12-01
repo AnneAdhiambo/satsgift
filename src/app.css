@@ -559,3 +559,7 @@ label small { color: var(--muted); font-weight: 600; }
 .draw-row > div:last-child { flex: 1 1 150px; }
 .draw-row .amount-field { margin-top: 0; }
 .sign-form .amount-field, .chip-fund .amount-field { display: flex; }
+.day-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.day-chips button { padding: 4px 10px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 700; }
+.day-chips button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--white); }
+#draw-reveal { cursor: pointer; }

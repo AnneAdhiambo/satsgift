@@ -21,6 +21,15 @@ function defaultReveal() {
   const now = new Date(), xmas = new Date(now.getFullYear(), 11, 25);
   return isoDay(xmas.getTime() > now.getTime() ? xmas : new Date(now.getTime() + 7 * DAY_MS));
 }
+/** Handy reveal days still ahead: Christmas Eve, Christmas, New Year's Eve, and a week from now. */
+function quickDays() {
+  const now = new Date(), y = now.getFullYear(), today = dayStart(isoDay(now));
+  const days = [
+    { label: '24 Dec', date: new Date(y, 11, 24) }, { label: '25 Dec', date: new Date(y, 11, 25) },
+    { label: '31 Dec', date: new Date(y, 11, 31) }, { label: 'In a week', date: new Date(now.getTime() + 7 * DAY_MS) },
+  ];
+  return days.filter(d => d.date.getTime() >= today).map(d => ({ label: d.label, value: isoDay(d.date) }));
+}
 function untilText(revealAt: number, now: number) {
   const days = Math.ceil((revealAt - now) / DAY_MS);
   return days <= 1 ? 'tomorrow' : `in ${days} days`;
@@ -118,10 +127,15 @@ export function DrawNew() {
                 </div>
                 <div>
                   <label htmlFor="draw-reveal">Reveal day</label>
-                  <input id="draw-reveal" type="date" value={reveal} min={isoDay(new Date())} onChange={e => setReveal(e.target.value)}/>
+                  <input id="draw-reveal" type="date" value={reveal} min={isoDay(new Date())} max={isoDay(new Date(Date.now() + DRAW_MAX_DAYS * DAY_MS))}
+                    onClick={e => { try { e.currentTarget.showPicker(); } catch { /* older browsers: typing still works */ } }}
+                    onChange={e => setReveal(e.target.value)}/>
+                  <div className="day-chips">
+                    {quickDays().map(d => <button key={d.value} type="button" aria-pressed={reveal === d.value} onClick={() => setReveal(d.value)}>{d.label}</button>)}
+                  </div>
                 </div>
               </div>
-              <p className="hint">Gifts stay sealed until reveal day, then everyone opens theirs.</p>
+              <p className="hint">{Number.isFinite(revealAt) ? <>Gifts open on <b>{formatDay(revealAt)}</b>. Until then they stay sealed.</> : 'Gifts stay sealed until reveal day, then everyone opens theirs.'}</p>
             </div>
             <div className="editor">
               <label htmlFor="draw-names">Who’s taking part? <small>{names.length}/{DRAW_MAX}</small></label>
