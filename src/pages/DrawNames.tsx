@@ -130,9 +130,9 @@ export function DrawNew() {
 
               <span className="picker-label">Don’t pair <small>(optional, e.g. couples)</small></span>
               <div className="draw-rule">
-                <select aria-label="First person" value={ruleA} onChange={e => setRuleA(e.target.value)}><option value="">Pick…</option>{names.map(n => <option key={n}>{n}</option>)}</select>
+                <select aria-label="First person" value={ruleA} onChange={e => setRuleA(e.target.value)}><option value="">Select person</option>{names.map(n => <option key={n}>{n}</option>)}</select>
                 <span aria-hidden="true">↔</span>
-                <select aria-label="Second person" value={ruleB} onChange={e => setRuleB(e.target.value)}><option value="">Pick…</option>{names.filter(n => n !== ruleA).map(n => <option key={n}>{n}</option>)}</select>
+                <select aria-label="Second person" value={ruleB} onChange={e => setRuleB(e.target.value)}><option value="">Select person</option>{names.filter(n => n !== ruleA).map(n => <option key={n}>{n}</option>)}</select>
                 <button className="secondary" disabled={!ruleA || !ruleB} onClick={addRule}>Add</button>
               </div>
               {liveRules.length > 0 && <ul className="draw-rules">{liveRules.map(([a, b]) => (
