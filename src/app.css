@@ -549,3 +549,7 @@ label small { color: var(--muted); font-weight: 600; }
 .currency-pick.inline { padding: 0; border: 0; background: none; color: var(--lagoon-deep); font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
 .fiat.over { color: var(--coral-deep); font-weight: 700; white-space: normal; }
 .amount-box input[aria-invalid="true"] { border-color: var(--coral); }
+.unit-pick { position: relative; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 99px; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+.unit-pick[aria-checked="true"] { background: var(--ink); color: var(--white); }
+.unit-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.unit-pick:focus-within { outline: 2px solid var(--lagoon); outline-offset: 2px; }

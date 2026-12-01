@@ -57,20 +57,26 @@ export function Fiat({ sats, className = 'fiat' }: { sats: number; className?: s
 function supported(): string[] { try { return Intl.supportedValuesOf('currency'); } catch { return POPULAR; } }
 
 /** A small "KES ▾" button that opens the list of currencies. */
-export function CurrencyPicker({ inline = false }: { inline?: boolean }) {
-  const { currency, setCurrency, available } = useFiat();
+/** The list inside a currency dropdown: popular ones first, then the rest A–Z. */
+function CurrencyOptions({ currency, available }: { currency: string; available: string[] }) {
   const have = new Set(available);
   const popular = POPULAR.filter(c => have.has(c));
   const known = new Set(supported());
   const rest = [...have].filter(c => !POPULAR.includes(c) && known.has(c)).sort();
+  const option = (c: string) => <option key={c} value={c}>{c} · {currencyName(c)}</option>;
+  return <>
+    {!have.has(currency) && option(currency)}
+    <optgroup label="Popular">{popular.map(option)}</optgroup>
+    <optgroup label="All">{rest.map(option)}</optgroup>
+  </>;
+}
+
+export function CurrencyPicker() {
+  const { currency, setCurrency, available } = useFiat();
   return (
-    <label className={inline ? 'currency-pick inline' : 'currency-pick'} title="Show amounts in">
-      <span aria-hidden="true">{inline ? 'Change currency ▾' : <>🌍 {currency} ▾</>}</span>
-      <select aria-label="Show amounts in" value={currency} onChange={e => setCurrency(e.target.value)}>
-        {!have.has(currency) && <option value={currency}>{currency} · {currencyName(currency)}</option>}
-        <optgroup label="Popular">{popular.map(c => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}</optgroup>
-        <optgroup label="All">{rest.map(c => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}</optgroup>
-      </select>
+    <label className="currency-pick" title="Show amounts in">
+      <span aria-hidden="true">🌍 {currency} ▾</span>
+      <select aria-label="Show amounts in" value={currency} onChange={e => setCurrency(e.target.value)}><CurrencyOptions currency={currency} available={available}/></select>
     </label>
   );
 }
@@ -80,7 +86,7 @@ export function CurrencyPicker({ inline = false }: { inline?: boolean }) {
  * and the other unit shown underneath.
  */
 export function AmountField({ id, sats, onSats, max }: { id: string; sats: string; onSats: (sats: string) => void; max: number }) {
-  const { currency, price, show, toSats } = useFiat();
+  const { currency, setCurrency, available, price, show, toSats } = useFiat();
   const [unit, setUnit] = useState<'sats' | 'fiat'>('sats');
   const [money, setMoney] = useState('');
   const [over, setOver] = useState(false);
@@ -90,7 +96,7 @@ export function AmountField({ id, sats, onSats, max }: { id: string; sats: strin
   // A preset or a limit changed the sats: show the matching money amount.
   useEffect(() => {
     if (unit === 'fiat' && price && toSats(Number(money)) !== n) setMoney(n ? String(Math.round(n / 1e8 * price * 100) / 100) : '');
-  }, [sats]);
+  }, [sats, price]);
 
   function typeMoney(raw: string) {
     const clean = raw.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 12);
@@ -110,14 +116,16 @@ export function AmountField({ id, sats, onSats, max }: { id: string; sats: strin
           : <input id={id} inputMode="decimal" value={money} placeholder="0" onChange={e => typeMoney(e.target.value)}/>}
         {price && <span className="unit-switch" role="radiogroup" aria-label="Type the amount in">
           <button type="button" role="radio" aria-checked={unit === 'sats'} onClick={() => switchTo('sats')}>sats</button>
-          <button type="button" role="radio" aria-checked={unit === 'fiat'} onClick={() => switchTo('fiat')}>{currency}</button>
+          {/* Tapping it switches to typing money and opens the currency list. */}
+          <label className="unit-pick" role="radio" aria-checked={unit === 'fiat'}>
+            <span aria-hidden="true">{currency} ▾</span>
+            <select aria-label="Type the amount in this currency" value={currency} onPointerDown={() => switchTo('fiat')} onFocus={() => switchTo('fiat')}
+              onChange={e => { setCurrency(e.target.value); setUnit('fiat'); }}><CurrencyOptions currency={currency} available={available}/></select>
+          </label>
         </span>}
       </div>
       {over && <span className="fiat over" role="alert">Max {max.toLocaleString()} sats{price ? ` (≈ ${show(max)})` : ''} per gift</span>}
-      <span className="amount-sub">
-        {price && n > 0 && !over && <span className="fiat">{unit === 'sats' ? `≈ ${show(n)}` : `= ${n.toLocaleString()} sats`}</span>}
-        <CurrencyPicker inline/>
-      </span>
+      {price && n > 0 && !over && <span className="fiat">{unit === 'sats' ? `≈ ${show(n)}` : `= ${n.toLocaleString()} sats`}</span>}
     </div>
   );
 }
