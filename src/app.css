@@ -559,3 +559,9 @@ label small { color: var(--muted); font-weight: 600; }
 .token-editor .lightning-form .unit-pick, .unit-pick { display: inline-flex; justify-content: center; margin: 0; }
 .unit-switch button:focus-visible { outline-offset: 1px; outline-width: 2px; }
 .unit-pick:focus-within { outline-offset: 1px; }
+/* Amount box everywhere: never squeeze; the switch drops below on very small screens. */
+.amount-box { flex-wrap: wrap; }
+.draw-row > div:first-child { flex: 2 1 250px; }
+.draw-row > div:last-child { flex: 1 1 150px; }
+.draw-row .amount-field { margin-top: 0; }
+.sign-form .amount-field, .chip-fund .amount-field { display: flex; }
