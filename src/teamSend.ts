@@ -6,7 +6,9 @@ export type TeamRecipient = { name: string; sats: number; note: string };
 export const TEAM_FEE_PER_RECIPIENT = 50; // sats; single gifts stay free
 export const TEAM_MAX_RECIPIENTS = 25;
 export const TEAM_MIN_SATS = 1;
-export const TEAM_MAX_SATS_EACH = 100_000;
+export const TEAM_MAX_SATS_EACH = 500_000;
+/** Everything (gifts + fee) is paid as one Lightning payment, and the test mint takes up to 500,000 sats at once. */
+export const TEAM_MAX_TOTAL = 500_000;
 export const LETTER_MAX = 600;
 export const SIGNED_BY_MAX = 60;
 export const NOTE_MAX = 140;
@@ -28,6 +30,8 @@ export function teamProblems(recipients: TeamRecipient[]): string[] {
     if (!r.name.trim()) problems.push(`Row ${i + 1} needs a name.`);
     if (!Number.isInteger(r.sats) || r.sats < TEAM_MIN_SATS || r.sats > TEAM_MAX_SATS_EACH) problems.push(`${who}: choose between ${TEAM_MIN_SATS} and ${TEAM_MAX_SATS_EACH.toLocaleString()} sats.`);
   });
+  const { total } = teamTotals(recipients);
+  if (total > TEAM_MAX_TOTAL) problems.push(`The total with fees is ${total.toLocaleString()} sats. It’s paid in one go, so keep it under ${TEAM_MAX_TOTAL.toLocaleString()} sats, or split into two group sends.`);
   return problems;
 }
 

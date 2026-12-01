@@ -61,7 +61,7 @@ test('parseTeamDraft validates and clamps a stored team send', () => {
   assert.equal(d.letter.length, 600);
   assert.equal(d.format, 'scratch');
   assert.equal(d.lock, true);
-  assert.deepEqual(d.recipients, [{ name: 'Juma', sats: 100_000, note: 'hi' }]);
+  assert.deepEqual(d.recipients, [{ name: 'Juma', sats: 500_000, note: 'hi' }]);
 });
 
 import { makeBackup, mergeBackup, notBackedUp, parseBackup } from './storage.ts';

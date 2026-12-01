@@ -544,3 +544,8 @@ label small { color: var(--muted); font-weight: 600; }
 .fiat.strong { color: var(--ink); font-size: 15px; font-weight: 800; }
 .invoice-info .fiat { display: block; margin-top: -2px; }
 .token-status .fiat { display: block; }
+.amount-sub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.token-editor .amount-sub { justify-content: center; }
+.currency-pick.inline { padding: 0; border: 0; background: none; color: var(--lagoon-deep); font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
+.fiat.over { color: var(--coral-deep); font-weight: 700; white-space: normal; }
+.amount-box input[aria-invalid="true"] { border-color: var(--coral); }

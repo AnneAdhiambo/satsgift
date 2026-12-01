@@ -57,15 +57,15 @@ export function Fiat({ sats, className = 'fiat' }: { sats: number; className?: s
 function supported(): string[] { try { return Intl.supportedValuesOf('currency'); } catch { return POPULAR; } }
 
 /** A small "KES ▾" button that opens the list of currencies. */
-export function CurrencyPicker() {
+export function CurrencyPicker({ inline = false }: { inline?: boolean }) {
   const { currency, setCurrency, available } = useFiat();
   const have = new Set(available);
   const popular = POPULAR.filter(c => have.has(c));
   const known = new Set(supported());
   const rest = [...have].filter(c => !POPULAR.includes(c) && known.has(c)).sort();
   return (
-    <label className="currency-pick" title="Show amounts in">
-      <span aria-hidden="true">{currency} ▾</span>
+    <label className={inline ? 'currency-pick inline' : 'currency-pick'} title="Show amounts in">
+      <span aria-hidden="true">{inline ? 'Change currency ▾' : <>🌍 {currency} ▾</>}</span>
       <select aria-label="Show amounts in" value={currency} onChange={e => setCurrency(e.target.value)}>
         {!have.has(currency) && <option value={currency}>{currency} · {currencyName(currency)}</option>}
         <optgroup label="Popular">{popular.map(c => <option key={c} value={c}>{c} · {currencyName(c)}</option>)}</optgroup>
@@ -83,7 +83,10 @@ export function AmountField({ id, sats, onSats, max }: { id: string; sats: strin
   const { currency, price, show, toSats } = useFiat();
   const [unit, setUnit] = useState<'sats' | 'fiat'>('sats');
   const [money, setMoney] = useState('');
+  const [over, setOver] = useState(false);
   const n = Number(sats) || 0;
+  /** Keep to the limit, and say so instead of silently changing what was typed. */
+  const setCapped = (wanted: number) => { setOver(wanted > max); onSats(wanted > 0 ? cleanAmount(String(Math.min(wanted, max)), max) : ''); };
   // A preset or a limit changed the sats: show the matching money amount.
   useEffect(() => {
     if (unit === 'fiat' && price && toSats(Number(money)) !== n) setMoney(n ? String(Math.round(n / 1e8 * price * 100) / 100) : '');
@@ -92,8 +95,7 @@ export function AmountField({ id, sats, onSats, max }: { id: string; sats: strin
   function typeMoney(raw: string) {
     const clean = raw.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 12);
     setMoney(clean);
-    const s = toSats(Number(clean));
-    onSats(s ? cleanAmount(String(s), max) : '');
+    setCapped(toSats(Number(clean)));
   }
   function switchTo(u: 'sats' | 'fiat') {
     if (u === 'fiat' && price) setMoney(n ? String(Math.round(n / 1e8 * price * 100) / 100) : '');
@@ -104,14 +106,18 @@ export function AmountField({ id, sats, onSats, max }: { id: string; sats: strin
     <div className="amount-field">
       <div className="amount-box">
         {unit === 'sats'
-          ? <input id={id} inputMode="numeric" value={sats} maxLength={String(max).length} onChange={e => onSats(cleanAmount(e.target.value, max))}/>
+          ? <input id={id} inputMode="numeric" value={sats} onChange={e => { const d = e.target.value.replace(/\D/g, '').slice(0, 15); setCapped(Number(d)); }} aria-invalid={over}/>
           : <input id={id} inputMode="decimal" value={money} placeholder="0" onChange={e => typeMoney(e.target.value)}/>}
         {price && <span className="unit-switch" role="radiogroup" aria-label="Type the amount in">
           <button type="button" role="radio" aria-checked={unit === 'sats'} onClick={() => switchTo('sats')}>sats</button>
           <button type="button" role="radio" aria-checked={unit === 'fiat'} onClick={() => switchTo('fiat')}>{currency}</button>
         </span>}
       </div>
-      {price && n > 0 && <span className="fiat">{unit === 'sats' ? `≈ ${show(n)}` : `= ${n.toLocaleString()} sats`}</span>}
+      {over && <span className="fiat over" role="alert">Max {max.toLocaleString()} sats{price ? ` (≈ ${show(max)})` : ''} per gift</span>}
+      <span className="amount-sub">
+        {price && n > 0 && !over && <span className="fiat">{unit === 'sats' ? `≈ ${show(n)}` : `= ${n.toLocaleString()} sats`}</span>}
+        <CurrencyPicker inline/>
+      </span>
     </div>
   );
 }

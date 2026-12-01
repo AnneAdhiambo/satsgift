@@ -20,7 +20,8 @@ export function findMint(url: string): MintOption | undefined {
 }
 
 export const MIN_SATS = 1;
-export const MAX_SATS = 100_000;
+/** Per gift. The test mint (Testnut) allows up to 500,000 sats per payment. */
+export const MAX_SATS = 500_000;
 
 export type Invoice = { mint: string; quote: string; request: string; amount: number; expiry: number | null };
 export { MintQuoteState };

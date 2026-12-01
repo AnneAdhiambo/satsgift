@@ -55,3 +55,11 @@ test('occasions: templates, tags and when a letter may be replaced', async () =>
   assert.ok(isTemplateLetter('  '));
   assert.equal(isTemplateLetter('Our own words'), false);
 });
+
+test('team send: the whole payment stays within what the mint accepts at once', async () => {
+  const { teamProblems, TEAM_MAX_TOTAL } = await import('./teamSend.ts');
+  const row = (sats: number) => ({ name: 'A', sats, note: '' });
+  assert.deepEqual(teamProblems([row(400_000)]), []);
+  assert.ok(teamProblems([row(300_000), row(300_000)]).some(p => /paid in one go/.test(p)));
+  assert.ok(teamProblems([row(TEAM_MAX_TOTAL)]).some(p => /paid in one go/.test(p)), 'the fee counts too');
+});
