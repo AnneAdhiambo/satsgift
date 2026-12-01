@@ -9,7 +9,7 @@ export function GiftBackup({ hasGifts }: { hasGifts: boolean }) {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const file = useRef<HTMLInputElement>(null);
-  const unsaved = notBackedUp(storage.loadGifts(), storage.loadCards(), last);
+  const unsaved = notBackedUp(storage.loadGifts(), [...storage.loadCards(), ...storage.loadDraws()], last);
 
   function download() {
     const backup = storage.backup();
@@ -20,7 +20,7 @@ export function GiftBackup({ hasGifts }: { hasGifts: boolean }) {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
     storage.markBackedUp(backup.exportedAt); setLast(backup.exportedAt);
-    setError(''); setNote(`Backup saved: ${backup.gifts.length} gift${backup.gifts.length === 1 ? '' : 's'}${backup.cards.length ? ` and ${backup.cards.length} group card${backup.cards.length === 1 ? '' : 's'}` : ''}. Keep the file private.`);
+    setError(''); setNote(`Backup saved: ${backup.gifts.length} gift${backup.gifts.length === 1 ? '' : 's'}${backup.cards.length + backup.draws.length ? ` and ${backup.cards.length + backup.draws.length} group card${backup.cards.length + backup.draws.length === 1 ? '' : 's'} or draw${backup.cards.length + backup.draws.length === 1 ? '' : 's'}` : ''}. Keep the file private.`);
   }
 
   async function restore(e: ChangeEvent<HTMLInputElement>) {
@@ -33,8 +33,8 @@ export function GiftBackup({ hasGifts }: { hasGifts: boolean }) {
     if (!backup) { setError('That isn’t a SatsGift backup file. Look for one named satsgift-backup-….json.'); return; }
     const added = storage.restore(backup);
     if (!added) { setError('This browser couldn’t save the backup. Private windows often block saving.'); return; }
-    const parts = [added.gifts && `${added.gifts} gift${added.gifts === 1 ? '' : 's'}`, added.cards && `${added.cards} group card${added.cards === 1 ? '' : 's'}`].filter(Boolean);
-    setNote(parts.length ? `Restored ${parts.join(' and ')}.${added.cards ? ' Find group cards under 💌 Group card.' : ''}` : 'Everything in that backup is already here.');
+    const parts = [added.gifts && `${added.gifts} gift${added.gifts === 1 ? '' : 's'}`, added.cards && `${added.cards} group card${added.cards === 1 ? '' : 's'} or draw${added.cards === 1 ? '' : 's'}`].filter(Boolean);
+    setNote(parts.length ? `Restored ${parts.join(' and ')}.${added.cards ? ' Find them under 💌 Group card and 🎅 Draw names.' : ''}` : 'Everything in that backup is already here.');
   }
 
   return (

@@ -30,6 +30,9 @@ export function FundStep({ token, demo, valid, amount, mint, notice, saving, onD
         <a className="quick-link team" href="#team">
           <span className="quick-icon" aria-hidden="true">👥</span><span><b>Send to a group</b><small>One letter, a gift each</small></span><span className="quick-arrow" aria-hidden="true">→</span>
         </a>
+        <a className="quick-link santa" href="#draw-new">
+          <span className="quick-icon" aria-hidden="true">🎅</span><span><b>Draw names</b><small>Secret Santa</small></span><span className="quick-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
 
       <div className="fund-tabs" role="tablist" aria-label="How to add sats">

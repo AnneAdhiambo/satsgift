@@ -494,3 +494,34 @@ label small { color: var(--muted); font-weight: 600; }
 .backup-nudge { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: var(--sun-tint); color: #5a3d00; font-size: 13px; font-weight: 600; }
 .my-gifts.empty { margin-top: 20px; padding-top: 14px; border-top: none; text-align: center; }
 .my-gifts.empty .backup-actions { justify-content: center; }
+
+/* ---------- Draw names (Secret Santa) ---------- */
+.quick-links:has(.quick-link.santa) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 860px) { .quick-links:has(.quick-link.santa) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .quick-links:has(.quick-link.santa) { grid-template-columns: minmax(0, 1fr); } }
+.quick-link.santa { border-color: #2f8f4e; background: #eaf7ee; color: #1d5e33; box-shadow: 0 3px 0 #2f8f4e; }
+.quick-link.santa:hover, .quick-link.santa:focus-visible { box-shadow: 0 5px 0 #1d5e33; }
+.draw-row { display: flex; flex-wrap: wrap; gap: 14px; }
+.draw-row > div { flex: 1 1 140px; }
+.draw-sats { display: flex; align-items: center; gap: 8px; }
+.draw-sats input { max-width: 130px; }
+.draw-sats span { color: var(--muted); font-weight: 600; }
+.draw-names { min-height: 170px; }
+.draw-rule { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.draw-rule select { flex: 1 1 110px; max-width: 170px; }
+.draw-rules { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; }
+.draw-rules li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border: 1.5px solid var(--line); border-radius: 99px; font-size: 13px; font-weight: 600; }
+.draw-page { text-align: center; }
+.draw-page .card-stats { justify-content: center; }
+.draw-reveal { display: flex; justify-content: center; margin: 18px 0; }
+.draw-match { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 340px; max-width: 100%; min-height: 260px; padding: 20px; border: 2px solid var(--accent, var(--coral)); border-radius: 16px; background: var(--paper, #fff6ee); }
+.draw-match small { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.draw-match b { font: 700 34px/1.15 var(--font-hand, Georgia); color: var(--ink-accent, var(--coral-deep)); word-break: break-word; }
+.draw-links { list-style: none; max-width: 520px; margin: 18px auto 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+.draw-links li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--white); }
+.draw-links li.done { border-color: #2f8f4e; background: #eaf7ee; }
+.draw-link-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.draw-link-actions .wallet-chip { padding: 5px 12px; font-size: 13px; }
+.santa-send, .draw-mine { max-width: 560px; margin: 18px auto 0; text-align: left; }
+.santa-send h3, .draw-mine h3 { margin: 0 0 6px; }
+.santa-send textarea { min-height: 80px; }

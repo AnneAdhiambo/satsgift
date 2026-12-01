@@ -18,7 +18,7 @@ export function b64(bytes: Uint8Array) {
 export function unb64(text: string) {
   return Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 }
-const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+export const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 const unhex = (text: string) => Uint8Array.from(text.match(/../g) ?? [], h => parseInt(h, 16));
 
 /** 32 random bytes, base64url: a fresh msgKey, giftKey or organiser secret. */

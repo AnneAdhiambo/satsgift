@@ -93,14 +93,16 @@ export function MyGifts({ onUse }: Props) {
       <li key={g.token}>
         <div className="gift-row">
           <div>
-            <b>{g.amount.toLocaleString()} sats</b> {sent && g.to ? <>for {g.to}</> : <em>not sent yet</em>}
+            <b>{g.amount.toLocaleString()} sats</b> {sent && g.to ? <>for {g.to}{g.draw ? ' 🎅' : ''}</> : <em>{g.draw ? `Secret Santa for ${g.to || 'someone'}, not sent yet` : 'not sent yet'}</em>}
             <small>{g.createdAt ? new Date(g.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : ''}</small>
           </div>
           <span className={`status-chip ${s}`}>{!sent && s === 'waiting' ? 'Yours' : LABEL[s]}</span>
         </div>
         <div className="gift-row-actions">
           {!sent && !g.team && s !== 'claimed' && onUse && <button className="text-button" onClick={() => { onUse(g.token); setNote(`${g.amount.toLocaleString()} sats loaded. Carry on to make a new gift.`); }}>Use for a new gift</button>}
-          {s !== 'claimed' && <button className="text-button" onClick={() => copy(g)}>{sent ? 'Copy link' : 'Copy token'}</button>}
+          {s !== 'claimed' && (g.draw && sent
+            ? <a className="text-button" href={g.link.slice(g.link.indexOf('#'))}>Open Secret Santa</a>
+            : <button className="text-button" onClick={() => copy(g)}>{sent ? 'Copy link' : 'Copy token'}</button>)}
           {s !== 'claimed' && sent && g.code && <button className="text-button" onClick={() => copyCode(g)}>{g.question ? 'Copy answer' : <>Copy code <code>{g.code}</code></>}</button>}
           {canTakeBack && <button className="text-button" disabled={!!busy} onClick={() => setConfirmTakeBack(g.token)}>{busy === g.token ? 'Taking back…' : 'Take back'}</button>}
           <button className="text-button danger" onClick={() => remove(g)}>Remove</button>
