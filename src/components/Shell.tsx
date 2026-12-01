@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { CurrencyPicker } from './Fiat';
 
 // Glass coins sit in the side margins, below the header (positions are % of the window height).
 const COINS = [{ side: "left", top: "24%" }, { side: "right", top: "30%" }, { side: "left", top: "66%" }, { side: "right", top: "74%" }];
@@ -13,7 +12,7 @@ export function Shell({ children, tag = 'Gift · Scratch · Print' }: { children
     <div className="awning" aria-hidden="true"/>
     <header className="site-header">
       <a className="logo" href={location.pathname}><img className="logo-mark" src="/logo.png" width="76" height="70" alt=""/>SatsGift</a>
-      <span className="header-right"><span className="header-tag">{tag}</span><CurrencyPicker/></span>
+      <span className="header-tag">{tag}</span>
     </header>
     <main>{children}</main>
     <footer className="site-footer">

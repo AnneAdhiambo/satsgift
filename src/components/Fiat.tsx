@@ -56,7 +56,6 @@ export function Fiat({ sats, className = 'fiat' }: { sats: number; className?: s
 
 function supported(): string[] { try { return Intl.supportedValuesOf('currency'); } catch { return POPULAR; } }
 
-/** A small "KES ▾" button that opens the list of currencies. */
 /** The list inside a currency dropdown: popular ones first, then the rest A–Z. */
 function CurrencyOptions({ currency, available }: { currency: string; available: string[] }) {
   const have = new Set(available);
@@ -69,16 +68,6 @@ function CurrencyOptions({ currency, available }: { currency: string; available:
     <optgroup label="Popular">{popular.map(option)}</optgroup>
     <optgroup label="All">{rest.map(option)}</optgroup>
   </>;
-}
-
-export function CurrencyPicker() {
-  const { currency, setCurrency, available } = useFiat();
-  return (
-    <label className="currency-pick" title="Show amounts in">
-      <span aria-hidden="true">🌍 {currency} ▾</span>
-      <select aria-label="Show amounts in" value={currency} onChange={e => setCurrency(e.target.value)}><CurrencyOptions currency={currency} available={available}/></select>
-    </label>
-  );
 }
 
 /**

@@ -527,11 +527,6 @@ label small { color: var(--muted); font-weight: 600; }
 .santa-send textarea { min-height: 80px; }
 
 /* ---------- Money: currency picker, amount field, "≈ KSh 79" ---------- */
-.header-right { display: flex; align-items: center; gap: 8px; }
-.currency-pick { position: relative; display: inline-flex; align-items: center; padding: 5px 12px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
-.currency-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
-.currency-pick:focus-within { outline: 2px solid var(--lagoon); outline-offset: 2px; }
-@media (max-width: 520px) { .header-right .header-tag { display: none; } }
 .amount-field { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .token-editor .amount-field { display: flex; align-items: center; }
 .amount-box { display: inline-flex; align-items: center; gap: 8px; }
@@ -546,7 +541,6 @@ label small { color: var(--muted); font-weight: 600; }
 .token-status .fiat { display: block; }
 .amount-sub { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .token-editor .amount-sub { justify-content: center; }
-.currency-pick.inline { padding: 0; border: 0; background: none; color: var(--lagoon-deep); font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
 .fiat.over { color: var(--coral-deep); font-weight: 700; white-space: normal; }
 .amount-box input[aria-invalid="true"] { border-color: var(--coral); }
 .unit-pick { position: relative; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 99px; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
